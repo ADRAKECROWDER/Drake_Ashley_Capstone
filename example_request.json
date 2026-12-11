@@ -1,0 +1,8 @@
+{
+  "temperature_c": 70.0,
+  "vibration_mm_s": 3.0,
+  "pressure_kpa": 270.0,
+  "hours_since_service": 1000.0,
+  "load_percent": 60.0,
+  "machine_type": "pump"
+}

@@ -1,0 +1,69 @@
+name: Test container and deploy to AWS
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: capstone-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
+      MODEL_BUCKET: ${{ vars.MODEL_BUCKET }}
+      EC2_INSTANCE_ID: ${{ vars.EC2_INSTANCE_ID }}
+      SERVICE_URL: ${{ vars.SERVICE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install tested dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Run application contracts
+        run: python -m unittest discover -s tests -v
+      - name: Build the inference image
+        run: docker build --build-arg RELEASE_SHA="$GITHUB_SHA" -t capstone:test .
+      - name: Test the running container
+        run: |
+          docker run -d --name capstone-test -p 127.0.0.1:8000:8000 -e PORT=8000 capstone:test
+          python smoke.py http://127.0.0.1:8000 --commit "$GITHUB_SHA"
+      - name: Container diagnostics
+        if: failure()
+        run: docker logs capstone-test || true
+      - name: Clean up test container
+        if: always()
+        run: docker rm -f capstone-test || true
+      - name: Authenticate to AWS with short-lived credentials
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+      - name: Publish tested image and frozen model
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          account=$(aws sts get-caller-identity --query Account --output text)
+          registry="$account.dkr.ecr.$AWS_REGION.amazonaws.com"
+          aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$registry"
+          image="$registry/$ECR_REPOSITORY:$GITHUB_SHA"
+          docker tag capstone:test "$image"
+          if ! aws ecr batch-get-image --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$GITHUB_SHA" --query 'images[0].imageId.imageTag' --output text | grep -qx "$GITHUB_SHA"; then
+            docker push "$image"
+          fi
+          aws s3 cp artifacts/model.joblib "s3://$MODEL_BUCKET/releases/$GITHUB_SHA/model.joblib"
+          aws s3 cp artifacts/metadata.json "s3://$MODEL_BUCKET/releases/$GITHUB_SHA/metadata.json"
+          echo "DEPLOY_IMAGE=$image" >> "$GITHUB_ENV"
+      - name: Deploy to EC2 and verify the public API
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        run: |
+          python -m pip install boto3
+          python deploy.py
