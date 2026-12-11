@@ -1,0 +1,259 @@
+{
+  "model_version": "student-1",
+  "selected_candidate": "logistic_C1.0",
+  "features": [
+    "temperature_c",
+    "vibration_mm_s",
+    "pressure_kpa",
+    "hours_since_service",
+    "load_percent",
+    "machine_type"
+  ],
+  "target": "needs_service",
+  "positive_class": 1,
+  "class_meanings": {
+    "0": "routine",
+    "1": "needs service"
+  },
+  "threshold": 0.5,
+  "seed": 81,
+  "selection_metric": "mean training CV ROC-AUC",
+  "tie_rule": "listed candidate order",
+  "cv_folds": 3,
+  "split": "stratified 75% training / 25% final test",
+  "dataset_filename": "capstone_default.csv",
+  "dataset_sha256": "3743b8103ec702b1c96093264ed1dbab158458749e8152baa701caf4cb9b9ad2",
+  "audit": {
+    "rows": 1200,
+    "columns": 8,
+    "missing": {
+      "record_id": 0,
+      "temperature_c": 36,
+      "vibration_mm_s": 36,
+      "pressure_kpa": 36,
+      "hours_since_service": 36,
+      "load_percent": 36,
+      "machine_type": 36,
+      "needs_service": 0
+    },
+    "duplicate_ids": 0,
+    "duplicate_feature_rows": 0,
+    "target_counts": {
+      "0": 980,
+      "1": 220
+    },
+    "machine_types": {
+      "pump": 470,
+      "fan": 408,
+      "compressor": 286,
+      "nan": 36
+    }
+  },
+  "cv_results": [
+    {
+      "candidate": "dummy_prior",
+      "family": "DummyClassifier",
+      "mean_cv_roc_auc": 0.5,
+      "sd_cv_roc_auc": 0.0,
+      "order": 0,
+      "fold_1": 0.5,
+      "fold_2": 0.5,
+      "fold_3": 0.5
+    },
+    {
+      "candidate": "logistic_C0.1",
+      "family": "LogisticRegression",
+      "mean_cv_roc_auc": 0.8083858998144713,
+      "sd_cv_roc_auc": 0.015739254942989042,
+      "order": 1,
+      "fold_1": 0.8028200371057513,
+      "fold_2": 0.8298330241187384,
+      "fold_3": 0.7925046382189238
+    },
+    {
+      "candidate": "logistic_C1.0",
+      "family": "LogisticRegression",
+      "mean_cv_roc_auc": 0.8089548546691404,
+      "sd_cv_roc_auc": 0.014927686776032229,
+      "order": 2,
+      "fold_1": 0.804378478664193,
+      "fold_2": 0.8290909090909091,
+      "fold_3": 0.7933951762523191
+    },
+    {
+      "candidate": "logistic_C10.0",
+      "family": "LogisticRegression",
+      "mean_cv_roc_auc": 0.8089301175015461,
+      "sd_cv_roc_auc": 0.014516692289317137,
+      "order": 3,
+      "fold_1": 0.8045269016697588,
+      "fold_2": 0.8284972170686457,
+      "fold_3": 0.7937662337662338
+    },
+    {
+      "candidate": "tree_depth3",
+      "family": "DecisionTreeClassifier",
+      "mean_cv_roc_auc": 0.6502164502164502,
+      "sd_cv_roc_auc": 0.03350316263518184,
+      "order": 4,
+      "fold_1": 0.6589239332096475,
+      "fold_2": 0.6055287569573283,
+      "fold_3": 0.6861966604823748
+    },
+    {
+      "candidate": "tree_depth6",
+      "family": "DecisionTreeClassifier",
+      "mean_cv_roc_auc": 0.664774273345702,
+      "sd_cv_roc_auc": 0.013907525142810063,
+      "order": 5,
+      "fold_1": 0.6650463821892394,
+      "fold_2": 0.6476066790352505,
+      "fold_3": 0.681669758812616
+    },
+    {
+      "candidate": "forest_leaf2",
+      "family": "RandomForestClassifier",
+      "mean_cv_roc_auc": 0.730995670995671,
+      "sd_cv_roc_auc": 0.007740935259191051,
+      "order": 6,
+      "fold_1": 0.7214842300556585,
+      "fold_2": 0.7404452690166975,
+      "fold_3": 0.7310575139146568
+    },
+    {
+      "candidate": "forest_leaf8",
+      "family": "RandomForestClassifier",
+      "mean_cv_roc_auc": 0.7533457019171305,
+      "sd_cv_roc_auc": 0.011999387801953582,
+      "order": 7,
+      "fold_1": 0.7462708719851576,
+      "fold_2": 0.7702411873840446,
+      "fold_3": 0.7435250463821892
+    }
+  ],
+  "training_summary": {
+    "rows": 900,
+    "positive_rate": 0.18333333333333332,
+    "class_counts": {
+      "0": 735,
+      "1": 165
+    },
+    "missing": {
+      "temperature_c": 25,
+      "vibration_mm_s": 28,
+      "pressure_kpa": 25,
+      "hours_since_service": 33,
+      "load_percent": 19,
+      "machine_type": 30
+    },
+    "numeric": {
+      "temperature_c": {
+        "count": 875.0,
+        "mean": 64.915,
+        "std": 11.959,
+        "min": 30.37,
+        "25%": 56.81,
+        "50%": 64.56,
+        "75%": 72.87,
+        "max": 97.96
+      },
+      "vibration_mm_s": {
+        "count": 872.0,
+        "mean": 2.691,
+        "std": 1.964,
+        "min": 0.067,
+        "25%": 1.164,
+        "50%": 2.273,
+        "75%": 3.708,
+        "max": 14.795
+      },
+      "pressure_kpa": {
+        "count": 875.0,
+        "mean": 277.614,
+        "std": 47.331,
+        "min": 141.06,
+        "25%": 245.785,
+        "50%": 277.97,
+        "75%": 308.56,
+        "max": 489.29
+      },
+      "hours_since_service": {
+        "count": 867.0,
+        "mean": 1317.195,
+        "std": 758.211,
+        "min": 4.5,
+        "25%": 651.05,
+        "50%": 1345.9,
+        "75%": 1968.7,
+        "max": 2594.5
+      },
+      "load_percent": {
+        "count": 881.0,
+        "mean": 59.291,
+        "std": 23.117,
+        "min": 20.14,
+        "25%": 39.16,
+        "50%": 58.67,
+        "75%": 79.91,
+        "max": 99.97
+      }
+    },
+    "machine_types": {
+      "pump": 350,
+      "fan": 299,
+      "compressor": 221
+    },
+    "temperature_histogram": {
+      "counts": [
+        9,
+        57,
+        135,
+        222,
+        218,
+        157,
+        55,
+        22
+      ],
+      "edges": [
+        30.37,
+        38.82,
+        47.27,
+        55.72,
+        64.16,
+        72.61,
+        81.06,
+        89.51,
+        97.96
+      ]
+    },
+    "population": "Training partition of a fictional equipment simulation"
+  },
+  "final_test": {
+    "n": 300,
+    "positive_cases": 55,
+    "threshold": 0.5,
+    "roc_auc": 0.7979962894248608,
+    "accuracy": 0.84,
+    "precision": 0.64,
+    "recall": 0.2909090909090909,
+    "f1": 0.4,
+    "log_loss": 0.38432353579508527,
+    "confusion_matrix": [
+      [
+        236,
+        9
+      ],
+      [
+        39,
+        16
+      ]
+    ]
+  },
+  "versions": {
+    "python": "3.12.5",
+    "sklearn": "1.8.0",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "joblib": "1.5.3"
+  }
+}
