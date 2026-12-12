@@ -12,3 +12,4 @@ def release():
 if __name__ == "__main__":
     import uvicorn
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", "8000")))
+# Release update: confirms a new commit reaches EC2.
